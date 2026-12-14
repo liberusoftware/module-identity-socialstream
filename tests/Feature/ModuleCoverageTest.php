@@ -17,7 +17,6 @@ use Laravel\Socialite\Contracts\Provider;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\InvalidStateException;
 use Laravel\Socialite\Two\User as SocialiteUser;
-use Liberu\Accounting\Erp\Models\User;
 use Liberu\Foundation\Identity\Jobs\SyncNewUserToCrm;
 use Liberu\Foundation\Identity\Socialstream\Actions\CreateConnectedAccount;
 use Liberu\Foundation\Identity\Socialstream\Actions\CreateUserFromProvider;
@@ -34,6 +33,7 @@ use Liberu\Foundation\Identity\Socialstream\Listeners\SyncNewOAuthUserToCrm;
 use Liberu\Foundation\Identity\Socialstream\Models\ConnectedAccount;
 use Liberu\Foundation\Identity\Socialstream\Policies\ConnectedAccountPolicy;
 use Liberu\Foundation\Identity\Socialstream\Providers\SocialstreamServiceProvider;
+use Liberu\PackageTestbench\TestUser;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
