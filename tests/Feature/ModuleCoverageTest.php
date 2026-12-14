@@ -56,7 +56,7 @@ it('boots socialstream service provider and covers ConnectedAccount model and po
         ->and($serialized)->not->toHaveKey('secret')
         ->and($serialized)->not->toHaveKey('refresh_token');
 
-    $owner = new class implements ConnectedAccountOwner
+    $owner = new class() implements ConnectedAccountOwner
     {
         public bool $owns = true;
 
@@ -66,7 +66,7 @@ it('boots socialstream service provider and covers ConnectedAccount model and po
         }
     };
 
-    $policy = new ConnectedAccountPolicy;
+    $policy = new ConnectedAccountPolicy();
     expect($policy->viewAny($owner))->toBeTrue()
         ->and($policy->create($owner))->toBeTrue()
         ->and($policy->view($owner, $factoryAccount))->toBeTrue()
@@ -83,8 +83,8 @@ it('covers CreateConnectedAccount, UpdateConnectedAccount, CreateUserFromProvide
     Socialstream::useConnectedAccountModel(ConnectedAccount::class);
     Gate::policy(ConnectedAccount::class, ConnectedAccountPolicy::class);
 
-    $createAccount = new CreateConnectedAccount;
-    $providerUser = (new SocialiteUser)->map([
+    $createAccount = new CreateConnectedAccount();
+    $providerUser = (new SocialiteUser())->map([
         'id' => 'prov-100',
         'name' => 'OAuth User',
         'nickname' => 'oauth_u',
@@ -92,7 +92,7 @@ it('covers CreateConnectedAccount, UpdateConnectedAccount, CreateUserFromProvide
         'avatar' => null,
     ])->setToken('tok-1')->setRefreshToken('ref-1')->setExpiresIn(3600);
 
-    expect(fn () => $createAccount->create(new stdClass, 'google', $providerUser))
+    expect(fn () => $createAccount->create(new stdClass(), 'google', $providerUser))
         ->toThrow(InvalidArgumentException::class, 'Connected accounts require an Eloquent user model.');
 
     Schema::create('users', function (Blueprint $table): void {
@@ -116,14 +116,14 @@ it('covers CreateConnectedAccount, UpdateConnectedAccount, CreateUserFromProvide
         ->and($account->expires_at)->not->toBeNull();
 
     // UpdateConnectedAccount::update with authorized owner
-    $owner = new class implements ConnectedAccountOwner
+    $owner = new class() implements ConnectedAccountOwner
     {
         public function ownsConnectedAccount($account): bool
         {
             return true;
         }
     };
-    $updatedProviderUser = (new SocialiteUser)->map([
+    $updatedProviderUser = (new SocialiteUser())->map([
         'id' => 'prov-100',
         'name' => 'OAuth User Updated',
         'nickname' => 'oauth_u2',
@@ -131,7 +131,7 @@ it('covers CreateConnectedAccount, UpdateConnectedAccount, CreateUserFromProvide
         'avatar' => null,
     ])->setToken('tok-2')->setRefreshToken('ref-2')->setExpiresIn(7200);
 
-    $updateAccount = new UpdateConnectedAccount;
+    $updateAccount = new UpdateConnectedAccount();
     $updated = $updateAccount->update($owner, $account, 'GOOGLE', $updatedProviderUser);
     expect($updated->name)->toBe('OAuth User Updated')
         ->and($updated->token)->toBe('tok-2');
@@ -149,7 +149,7 @@ it('covers CreateConnectedAccount, UpdateConnectedAccount, CreateUserFromProvide
         ->and($refreshed->refresh_token)->toBe('refreshed-ref');
 
     // CreateUserFromProvider creates user, verified email, connected account, and personal team
-    $newProviderUser = (new SocialiteUser)->map([
+    $newProviderUser = (new SocialiteUser())->map([
         'id' => 'prov-200',
         'name' => 'Social Newcomer',
         'nickname' => 'newcomer',
@@ -165,8 +165,8 @@ it('covers CreateConnectedAccount, UpdateConnectedAccount, CreateUserFromProvide
         ->and($createdUser->ownedTeams()->count())->toBe(1);
 
     // SetUserPassword rejects non-model and sets password on valid model
-    $setPassword = new SetUserPassword;
-    expect(fn () => $setPassword->set(new stdClass, ['password' => 'StrongPass#1234', 'password_confirmation' => 'StrongPass#1234']))
+    $setPassword = new SetUserPassword();
+    expect(fn () => $setPassword->set(new stdClass(), ['password' => 'StrongPass#1234', 'password_confirmation' => 'StrongPass#1234']))
         ->toThrow(InvalidArgumentException::class, 'Passwords can only be set on Eloquent user models.');
 
     $setPassword->set($user, [
@@ -181,7 +181,7 @@ it('covers GenerateRedirectForProvider, HandleInvalidState, and ResolveSocialite
     $driver = Mockery::mock(Provider::class);
     $driver->shouldReceive('redirect')->once()->andReturn($expectedRedirect);
 
-    $socialiteUser = (new SocialiteUser)->map([
+    $socialiteUser = (new SocialiteUser())->map([
         'id' => 'no-email-42',
         'name' => 'No Email',
         'email' => null,
@@ -190,14 +190,14 @@ it('covers GenerateRedirectForProvider, HandleInvalidState, and ResolveSocialite
 
     Socialite::shouldReceive('driver')->with('google')->twice()->andReturn($driver);
 
-    expect((new GenerateRedirectForProvider)->generate('google'))->toBe($expectedRedirect);
+    expect((new GenerateRedirectForProvider())->generate('google'))->toBe($expectedRedirect);
 
     config()->set('socialstream.features', [Features::generateMissingEmails()]);
     config()->set('app.domain', '.example.test');
-    $resolved = (new ResolveSocialiteUser)->resolve('google');
+    $resolved = (new ResolveSocialiteUser())->resolve('google');
     expect($resolved->getEmail())->toBe('no-email-42@google.example.test');
 
-    expect(fn () => (new HandleInvalidState)->handle(new InvalidStateException('bad state')))
+    expect(fn () => (new HandleInvalidState())->handle(new InvalidStateException('bad state')))
         ->toThrow(InvalidStateException::class, 'bad state');
 });
 
@@ -225,7 +225,7 @@ it('covers Telegram verification, TelegramAuthController, SpaAwareOAuthResponse,
     config()->set('services.telegram.bot_token', $botToken);
     config()->set('app.url', 'https://erp.example.test');
 
-    $controller = new TelegramAuthController;
+    $controller = new TelegramAuthController();
     $auth = Mockery::mock(AuthenticatesOAuthCallback::class);
     expect(fn () => $controller->callback(Request::create('/oauth/telegram/callback', 'GET'), $auth))
         ->toThrow(HttpException::class);
@@ -253,7 +253,7 @@ it('covers Telegram verification, TelegramAuthController, SpaAwareOAuthResponse,
     expect($spa->toResponse($req))->toBe($defaultResp);
 
     session(['socialstream.spa_redirect' => true]);
-    $req->setUserResolver(fn () => new class
+    $req->setUserResolver(fn () => new class()
     {
         public int $id = 5;
 
@@ -271,7 +271,7 @@ it('covers Telegram verification, TelegramAuthController, SpaAwareOAuthResponse,
     // SyncNewOAuthUserToCrm listener
     Bus::fake();
     $oauthUser = (object) ['id' => 5, 'currentTeam' => null, 'created_at' => now()];
-    $providerAcc = (new SocialiteUser)->map(['id' => 'g-1', 'nickname' => 'spa']);
-    (new SyncNewOAuthUserToCrm)->handle(new NewOAuthRegistration($oauthUser, 'google', $providerAcc));
+    $providerAcc = (new SocialiteUser())->map(['id' => 'g-1', 'nickname' => 'spa']);
+    (new SyncNewOAuthUserToCrm())->handle(new NewOAuthRegistration($oauthUser, 'google', $providerAcc));
     Bus::assertDispatched(SyncNewUserToCrm::class);
 });
