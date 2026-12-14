@@ -100,6 +100,7 @@ it('covers CreateConnectedAccount, UpdateConnectedAccount, CreateUserFromProvide
         $table->string('name');
         $table->string('email')->unique();
         $table->string('password')->nullable();
+        $table->string('remember_token')->nullable();
         $table->timestamp('email_verified_at')->nullable();
         $table->string('profile_photo_path')->nullable();
         $table->timestamps();
