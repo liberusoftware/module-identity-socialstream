@@ -9,9 +9,12 @@ use Laravel\Jetstream\Jetstream;
 use Liberu\Foundation\Identity\Socialstream\Contracts\ConnectedAccountOwner;
 use Liberu\Foundation\Organizations\Models\Team;
 use Liberu\PackageTestbench\PackageTestCase;
+use Liberu\PackageTestbench\UsesTestUser;
 
 abstract class TestCase extends PackageTestCase
 {
+    use UsesTestUser;
+
     protected function defineEnvironment($app): void
     {
         parent::defineEnvironment($app);
