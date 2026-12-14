@@ -105,6 +105,13 @@ it('covers CreateConnectedAccount, UpdateConnectedAccount, CreateUserFromProvide
         $table->string('profile_photo_path')->nullable();
         $table->timestamps();
     });
+    Schema::create('teams', function (Blueprint $table): void {
+        $table->id();
+        $table->foreignId('user_id');
+        $table->string('name');
+        $table->boolean('personal_team');
+        $table->timestamps();
+    });
     (require dirname(__DIR__, 2).'/database/migrations/2026_06_29_123955_create_connected_accounts_table.php')->up();
 
     $user = TestUser::factory()->create();
