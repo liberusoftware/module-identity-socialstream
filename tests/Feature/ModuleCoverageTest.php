@@ -110,6 +110,7 @@ it('covers CreateConnectedAccount, UpdateConnectedAccount, CreateUserFromProvide
         $table->foreignId('user_id');
         $table->string('name');
         $table->boolean('personal_team');
+        $table->timestamp('archived_at')->nullable();
         $table->timestamps();
     });
     (require dirname(__DIR__, 2).'/database/migrations/2026_06_29_123955_create_connected_accounts_table.php')->up();
