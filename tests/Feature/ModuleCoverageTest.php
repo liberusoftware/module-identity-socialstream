@@ -3,11 +3,13 @@
 declare(strict_types=1);
 
 use Illuminate\Contracts\Support\Responsable;
+use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Schema;
 use JoelButcher\Socialstream\Contracts\AuthenticatesOAuthCallback;
 use JoelButcher\Socialstream\Events\NewOAuthRegistration;
 use JoelButcher\Socialstream\Features;
@@ -92,6 +94,16 @@ it('covers CreateConnectedAccount, UpdateConnectedAccount, CreateUserFromProvide
 
     expect(fn () => $createAccount->create(new stdClass(), 'google', $providerUser))
         ->toThrow(InvalidArgumentException::class, 'Connected accounts require an Eloquent user model.');
+
+    Schema::create('users', function (Blueprint $table): void {
+        $table->id();
+        $table->string('name');
+        $table->string('email')->unique();
+        $table->string('password')->nullable();
+        $table->timestamp('email_verified_at')->nullable();
+        $table->string('profile_photo_path')->nullable();
+        $table->timestamps();
+    });
 
     $user = TestUser::factory()->create();
     $account = $createAccount->create($user, 'Google', $providerUser);
