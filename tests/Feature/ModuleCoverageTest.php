@@ -93,7 +93,7 @@ it('covers CreateConnectedAccount, UpdateConnectedAccount, CreateUserFromProvide
     expect(fn () => $createAccount->create(new stdClass(), 'google', $providerUser))
         ->toThrow(InvalidArgumentException::class, 'Connected accounts require an Eloquent user model.');
 
-    $user = User::factory()->create();
+    $user = TestUser::factory()->create();
     $account = $createAccount->create($user, 'Google', $providerUser);
 
     expect($account)->toBeInstanceOf(ConnectedAccount::class)
